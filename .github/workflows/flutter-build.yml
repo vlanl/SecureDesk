@@ -246,6 +246,41 @@ jobs:
         with:
           version: ${{ env.LLVM_VERSION }}
 
+      - name: Provide unzip for bash steps
+        # The 2026-12 GitHub Windows images dropped Info-ZIP's unzip from Git Bash's PATH,
+        # while subosito/flutter-action's setup.sh still calls `unzip -q -o <zip> -d <dir>`.
+        # Add a tiny compatible shim (7-Zip preferred, Python zipfile as fallback) so the
+        # Flutter SDK can be extracted on both x64 and arm64 Windows runners.
+        shell: bash
+        run: |
+          set -euo pipefail
+          if command -v unzip >/dev/null 2>&1; then exit 0; fi
+          shim="$RUNNER_TEMP/unzip-shim"
+          mkdir -p "$shim"
+          cat > "$shim/unzip" <<'SH'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          zip="" dest="."
+          while [ "$#" -gt 0 ]; do
+            case "$1" in
+              -q|-qq|-o|-n) shift ;;
+              -d) dest="$2"; shift 2 ;;
+              -*) shift ;;
+              *) zip="$1"; shift ;;
+            esac
+          done
+          [ -n "$zip" ] || { echo "unzip shim: no archive given" >&2; exit 1; }
+          seven="/c/Program Files/7-Zip/7z.exe"
+          if [ -x "$seven" ]; then
+            if "$seven" x -y -o"$(cygpath -w "$dest")" "$(cygpath -w "$zip")" >/dev/null; then
+              exit 0
+            fi
+          fi
+          exec python3 -m zipfile -e "$(cygpath -w "$zip")" "$(cygpath -w "$dest")"
+          SH
+          chmod +x "$shim/unzip"
+          echo "$(cygpath -w "$shim")" >> "$GITHUB_PATH"
+
       - name: Install flutter
         id: flutter
         # arm64 builds with FLUTTER_WINDOWS_ARM_VERSION (>=3.44); x64 stays on FLUTTER_VERSION.
@@ -750,7 +785,7 @@ jobs:
           echo "output_folder=./Release" >> $GITHUB_OUTPUT
           curl -LJ -o ./usbmmidd_v2.zip https://github.com/rustdesk-org/rdev/releases/download/usbmmidd_v2/usbmmidd_v2.zip
           echo "629b51e9944762bae73948171c65d09a79595cf4c771a82ebc003fbba5b24f51  usbmmidd_v2.zip" | sha256sum -c -
-          unzip usbmmidd_v2.zip
+          python3 -m zipfile -e usbmmidd_v2.zip .
           # Do not remove x64 files, because the user may run the 32bit version on a 64bit system.
           # Do not remove ./usbmmidd_v2/deviceinstaller64.exe, as x86 exe cannot install and uninstall drivers when running on x64,
           # we need the x64 exe to install and uninstall the driver.
@@ -2422,9 +2457,9 @@ jobs:
           # Resolve by glob, not from env.VERSION: build.py names the deb from Cargo.toml, so a
           # hardcoded name fails with a bare exit 1 the first time those two drift.
           shopt -s nullglob
-          debs=(rustdesk-*-${{ matrix.job.arch }}.deb)
+          debs=(securedesk-*-${{ matrix.job.arch }}.deb)
           if [ "${#debs[@]}" -ne 1 ]; then
-            echo "::error::expected one rustdesk-*-${{ matrix.job.arch }}.deb, found ${#debs[@]}: ${debs[*]-none}"
+            echo "::error::expected one securedesk-*-${{ matrix.job.arch }}.deb, found ${#debs[@]}: ${debs[*]-none}"
             exit 1
           fi
           deb="${debs[0]}"
@@ -2438,7 +2473,7 @@ jobs:
             exit 1
           fi
           rm -rf /tmp/deb && dpkg-deb -R "$deb" /tmp/deb
-          if ! grep -qF /usr/lib/rustdesk/libdrmtap.so.0 /tmp/deb/usr/share/rustdesk/lib/librustdesk.so; then
+          if ! grep -qF /usr/lib/rustdesk/libdrmtap.so.0 /tmp/deb/usr/share/rustdesk/lib/libsecuredesk.so; then
             echo "::error::$deb was not built with the drm feature"
             exit 1
           fi
@@ -2731,7 +2766,7 @@ jobs:
           FEATURES=$(python3 ./build.py $BUILD_ARGS --print-features),linux-pkg-config
           cargo build --locked --lib --release --target "$TARGET" --features "$FEATURES"
           mkdir -p target/release
-          cp "target/$TARGET/release/liblibrustdesk.so" target/release/
+          cp "target/$TARGET/release/liblibsecuredesk.so" target/release/
 
       - name: Build flutter and package
         shell: bash
@@ -2761,7 +2796,7 @@ jobs:
           echo "DEB=$deb" >> "$GITHUB_ENV"
           [ "$(dpkg-deb -f "$deb" Architecture)" = riscv64 ]
           rm -rf /tmp/deb && dpkg-deb -R "$deb" /tmp/deb
-          for f in rustdesk lib/librustdesk.so lib/libflutter_linux_gtk.so lib/libapp.so; do
+          for f in securedesk lib/libsecuredesk.so lib/libflutter_linux_gtk.so lib/libapp.so; do
             [ -f "/tmp/deb/usr/share/rustdesk/$f" ] || { echo "::error::$deb has no $f"; exit 1; }
           done
           # Every ELF in the package, Flutter engine and plugins included, must be riscv64.
@@ -2780,10 +2815,10 @@ jobs:
             { echo "::error::$deb has no versioned libdrmtap.so.0.x.y"; exit 1; }
           grep -qF 'usr/lib/rustdesk/libdrmtap.so.0 ->' <<< "$contents" ||
             { echo "::error::$deb has no libdrmtap.so.0 soname symlink"; exit 1; }
-          grep -qF /usr/lib/rustdesk/libdrmtap.so.0 /tmp/deb/usr/share/rustdesk/lib/librustdesk.so ||
+          grep -qF /usr/lib/rustdesk/libdrmtap.so.0 /tmp/deb/usr/share/rustdesk/lib/libsecuredesk.so ||
             { echo "::error::$deb was not built with the drm feature"; exit 1; }
           # libvpx and libaom are linked in, so nothing may need their distribution sonames.
-          needed=$(riscv64-linux-gnu-readelf -d /tmp/deb/usr/share/rustdesk/lib/librustdesk.so | grep NEEDED)
+          needed=$(riscv64-linux-gnu-readelf -d /tmp/deb/usr/share/rustdesk/lib/libsecuredesk.so | grep NEEDED)
           echo "$needed"
           if grep -E 'lib(vpx|aom)\.so' <<< "$needed"; then
             echo "::error::$deb links libvpx or libaom dynamically"
