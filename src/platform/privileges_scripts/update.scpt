@@ -1,14 +1,14 @@
 on run {user, cur_pid, source_path, expected_sha256}
 
-  -- RustDesk identifiers in this script are templates. correct_app_name()
+  -- SecureDesk identifiers in this script are templates. correct_app_name()
   -- rewrites them for the installed client before osascript executes it.
-  set agent_plist to "/Library/LaunchAgents/com.carriez.RustDesk_server.plist"
-  set daemon_plist to "/Library/LaunchDaemons/com.carriez.RustDesk_service.plist"
-  set app_bundle to "/Applications/RustDesk.app"
+  set agent_plist to "/Library/LaunchAgents/com.carriez.SecureDesk_server.plist"
+  set daemon_plist to "/Library/LaunchDaemons/com.carriez.SecureDesk_service.plist"
+  set app_bundle to "/Applications/SecureDesk.app"
   set installed_info_q to quoted form of (app_bundle & "/Contents/Info.plist")
   set service_executable to app_bundle & "/Contents/MacOS/service"
-  set daemon_label to "com.carriez.RustDesk_service"
-  set daemon_socket to "/tmp/RustDesk-service/ipc_service"
+  set daemon_label to "com.carriez.SecureDesk_service"
+  set daemon_socket to "/tmp/SecureDesk-service/ipc_service"
   set readiness_attempts to "30"
   set write_plist_attempts to "60"
 
@@ -37,7 +37,7 @@ on run {user, cur_pid, source_path, expected_sha256}
   set resolve_uid to "uid=$(id -u " & quoted form of user & ");"
   set unload_agent to "if [ -n \"$uid\" ]; then launchctl bootout gui/$uid " & quoted form of agent_plist & " 2>/dev/null || launchctl bootout user/$uid " & quoted form of agent_plist & " 2>/dev/null || launchctl unload -w " & quoted form of agent_plist & " || true; else launchctl unload -w " & quoted form of agent_plist & " || true; fi;"
   set unload_service to "launchctl unload -w " & daemon_plist_q & " || true;"
-  set kill_others to "pids=$(pgrep -x 'RustDesk' | grep -vx " & cur_pid & " || true); if [ -n \"$pids\" ]; then echo \"$pids\" | xargs kill -9 || true; fi;"
+  set kill_others to "pids=$(pgrep -x 'SecureDesk' | grep -vx " & cur_pid & " || true); if [ -n \"$pids\" ]; then echo \"$pids\" | xargs kill -9 || true; fi;"
 
   -- Update transaction:
   -- source -> root-owned verified_app -> .new -> installed app
@@ -78,5 +78,5 @@ on run {user, cur_pid, source_path, expected_sha256}
 
   set sh to "set -e; transaction_started=0; transaction_committed=0; bundle_backed_up=0; bundle_swapped=0; trap " & quoted form of rollback_update & " EXIT;" & check_source & prepare_verified & validate_verified_app & resolve_uid & prepare_swap_paths & cleanup_swap_paths & backup_plists & stage_bundle & protect_staged_bundle & "transaction_started=1;" & unload_agent & unload_service & kill_others & move_current_bundle & install_staged_bundle & write_new_plists & load_service & wait_for_service & load_agent & wait_for_agent & verify_readiness & commit_update
 
-  do shell script sh with prompt "RustDesk wants to update itself" with administrator privileges
+  do shell script sh with prompt "SecureDesk wants to update itself" with administrator privileges
 end run

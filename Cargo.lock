@@ -1518,6 +1518,16 @@ checksum = "21a53c0a4d288377e7415b53dcfc3c04da5cdc2cc95c8d5ac178b58f0b861ad6"
 
 [[package]]
 name = "core-foundation"
+version = "0.10.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b2a6cd9ae233e7f62ba4e9353e81a88df7fc8a5987b8d445b4d90c879bd156f6"
+dependencies = [
+ "core-foundation-sys 0.8.7",
+ "libc",
+]
+
+[[package]]
+name = "core-foundation"
 version = "0.7.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "57d24c7a13c43e870e37c1556b74555437870a04514f7685f5b354e090567171"
@@ -1540,16 +1550,6 @@ name = "core-foundation"
 version = "0.9.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "91e195e091a93c46f7102ec7818a2aa394e1e1771c3ab4825963fa03e45afb8f"
-dependencies = [
- "core-foundation-sys 0.8.7",
- "libc",
-]
-
-[[package]]
-name = "core-foundation"
-version = "0.10.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b2a6cd9ae233e7f62ba4e9353e81a88df7fc8a5987b8d445b4d90c879bd156f6"
 dependencies = [
  "core-foundation-sys 0.8.7",
  "libc",
@@ -2566,19 +2566,6 @@ dependencies = [
 
 [[package]]
 name = "env_logger"
-version = "0.9.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a12e6657c4c97ebab115a42dcee77225f7f482cdd841cf7088c657a42e9e00e7"
-dependencies = [
- "atty",
- "humantime",
- "log",
- "regex",
- "termcolor",
-]
-
-[[package]]
-name = "env_logger"
 version = "0.10.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4cd405aab171cb85d6735e5c8d9db038c17d3ca007a4d2c25f337935c3d90580"
@@ -2598,6 +2585,19 @@ dependencies = [
  "env_filter",
  "humantime",
  "log",
+]
+
+[[package]]
+name = "env_logger"
+version = "0.9.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a12e6657c4c97ebab115a42dcee77225f7f482cdd841cf7088c657a42e9e00e7"
+dependencies = [
+ "atty",
+ "humantime",
+ "log",
+ "regex",
+ "termcolor",
 ]
 
 [[package]]
@@ -4175,18 +4175,18 @@ checksum = "f8478577c03552c21db0e2724ffb8986a5ce7af88107e6be5d2ee6e158c12800"
 
 [[package]]
 name = "itertools"
-version = "0.9.0"
+version = "0.12.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "284f18f85651fe11e8a991b2adb42cb078325c996ed026d994719efcfca1d54b"
+checksum = "ba291022dbbd398a455acf126c1e341954079855bc60dfdda641363bd6922569"
 dependencies = [
  "either",
 ]
 
 [[package]]
 name = "itertools"
-version = "0.12.1"
+version = "0.9.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ba291022dbbd398a455acf126c1e341954079855bc60dfdda641363bd6922569"
+checksum = "284f18f85651fe11e8a991b2adb42cb078325c996ed026d994719efcfca1d54b"
 dependencies = [
  "either",
 ]
@@ -4529,6 +4529,12 @@ checksum = "dd1bc4d24ad230d21fb898d1116b1801d7adfc449d42026475862ab48b11e70e"
 
 [[package]]
 name = "linux-raw-sys"
+version = "0.11.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "df1d3c3b53da64cf5760482273a98e575c651a67eec7f77df96b5b642de8f039"
+
+[[package]]
+name = "linux-raw-sys"
 version = "0.3.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ef53942eb7bf7ff43a617b3e2c1c4a5ecf5944a7c1bc12d7ee39bbb15e5c1519"
@@ -4544,12 +4550,6 @@ name = "linux-raw-sys"
 version = "0.6.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2a385b1be4e5c3e362ad2ffa73c392e53f031eaa5b7d648e64cd87f27f6063d7"
-
-[[package]]
-name = "linux-raw-sys"
-version = "0.11.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "df1d3c3b53da64cf5760482273a98e575c651a67eec7f77df96b5b642de8f039"
 
 [[package]]
 name = "lock_api"
@@ -5947,15 +5947,6 @@ dependencies = [
 
 [[package]]
 name = "phf"
-version = "0.7.24"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b3da44b85f8e8dfaec21adae67f95d93244b2ecf6ad2a692320598dcc8e6dd18"
-dependencies = [
- "phf_shared 0.7.24",
-]
-
-[[package]]
-name = "phf"
 version = "0.11.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1fd6780a80ae0c52cc120a26a1a42c1ae51b247a253e4e06113d23d2c2edd078"
@@ -5964,12 +5955,11 @@ dependencies = [
 ]
 
 [[package]]
-name = "phf_codegen"
+name = "phf"
 version = "0.7.24"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b03e85129e324ad4166b06b2c7491ae27fe3ec353af72e72cd1654c7225d517e"
+checksum = "b3da44b85f8e8dfaec21adae67f95d93244b2ecf6ad2a692320598dcc8e6dd18"
 dependencies = [
- "phf_generator 0.7.24",
  "phf_shared 0.7.24",
 ]
 
@@ -5984,13 +5974,13 @@ dependencies = [
 ]
 
 [[package]]
-name = "phf_generator"
+name = "phf_codegen"
 version = "0.7.24"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "09364cc93c159b8b06b1f4dd8a4398984503483891b0c26b867cf431fb132662"
+checksum = "b03e85129e324ad4166b06b2c7491ae27fe3ec353af72e72cd1654c7225d517e"
 dependencies = [
+ "phf_generator 0.7.24",
  "phf_shared 0.7.24",
- "rand 0.6.5",
 ]
 
 [[package]]
@@ -6004,12 +5994,13 @@ dependencies = [
 ]
 
 [[package]]
-name = "phf_shared"
+name = "phf_generator"
 version = "0.7.24"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "234f71a15de2288bcb7e3b6515828d22af7ec8598ee6d24c3b526fa0a80b67a0"
+checksum = "09364cc93c159b8b06b1f4dd8a4398984503483891b0c26b867cf431fb132662"
 dependencies = [
- "siphasher 0.2.3",
+ "phf_shared 0.7.24",
+ "rand 0.6.5",
 ]
 
 [[package]]
@@ -6019,6 +6010,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "67eabc2ef2a60eb7faa00097bd1ffdb5bd28e62bf39990626a582201b7a754e5"
 dependencies = [
  "siphasher 1.0.1",
+]
+
+[[package]]
+name = "phf_shared"
+version = "0.7.24"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "234f71a15de2288bcb7e3b6515828d22af7ec8598ee6d24c3b526fa0a80b67a0"
+dependencies = [
+ "siphasher 0.2.3",
 ]
 
 [[package]]
@@ -7060,136 +7060,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "rustdesk"
-version = "1.5.5"
-dependencies = [
- "android-wakelock",
- "android_logger",
- "arboard",
- "async-process",
- "async-trait",
- "base",
- "bytemuck",
- "bytes",
- "cc",
- "cfg-if 1.0.0",
- "chrono",
- "cidr-utils",
- "clipboard",
- "clipboard-master",
- "cocoa 0.24.1",
- "core-foundation 0.9.4",
- "core-graphics 0.22.3",
- "cpal",
- "crossbeam-queue",
- "ctrlc",
- "dasp",
- "dbus",
- "dbus-crossroads",
- "default-net",
- "dispatch",
- "docopt",
- "enigo",
- "errno",
- "evdev",
- "flutter_rust_bridge",
- "fon",
- "fontdb",
- "foreign-types 0.3.2",
- "fruitbasket",
- "gtk",
- "hbb_common",
- "hex",
- "hound",
- "image 0.24.9",
- "impersonate_system",
- "include_dir",
- "jni",
- "kcp-sys",
- "keepawake",
- "lazy_static",
- "libpulse-binding",
- "libpulse-simple-binding",
- "libsamplerate-sys",
- "libxdo-sys",
- "mac_address",
- "magnum-opus",
- "nix 0.29.0",
- "num_cpus",
- "objc",
- "objc_id",
- "once_cell",
- "openssl",
- "os-version",
- "parity-tokio-ipc",
- "percent-encoding",
- "piet",
- "piet-coregraphics",
- "portable-pty",
- "qrcode-generator",
- "rdev",
- "remote_printer",
- "repng",
- "reqwest",
- "ringbuf",
- "rubato",
- "rust-pulsectl",
- "samplerate",
- "sciter-rs",
- "scrap",
- "serde 1.0.228",
- "serde_derive",
- "serde_json 1.0.118",
- "serde_repr",
- "sha2",
- "shared_memory",
- "shutdown_hooks",
- "softbuffer",
- "stunclient",
- "sys-locale",
- "system_shutdown",
- "tao",
- "tauri-winrt-notification",
- "terminfo",
- "termios 0.3.3",
- "tiny-skia",
- "tokio",
- "totp-rs",
- "tray-icon",
- "ttf-parser",
- "url",
- "uuid",
- "virtual_display",
- "wallpaper",
- "wayland-client",
- "winapi 0.3.9",
- "windows 0.61.1",
- "windows-service",
- "winit",
- "winreg 0.11.0",
- "winres",
- "wol-rs",
- "x11-clipboard 0.8.1",
- "x11rb 0.12.0",
- "xkbcommon-dl",
- "xxhash-rust",
- "zstd",
-]
-
-[[package]]
-name = "rustdesk-portable-packer"
-version = "1.5.5"
-dependencies = [
- "brotli",
- "dirs 5.0.1",
- "md5",
- "native-windows-gui",
- "winapi 0.3.9",
- "windows 0.61.1",
- "winres",
-]
-
-[[package]]
 name = "rustfft"
 version = "6.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -7462,6 +7332,136 @@ dependencies = [
  "pkcs8",
  "subtle",
  "zeroize",
+]
+
+[[package]]
+name = "securedesk"
+version = "1.5.5"
+dependencies = [
+ "android-wakelock",
+ "android_logger",
+ "arboard",
+ "async-process",
+ "async-trait",
+ "base",
+ "bytemuck",
+ "bytes",
+ "cc",
+ "cfg-if 1.0.0",
+ "chrono",
+ "cidr-utils",
+ "clipboard",
+ "clipboard-master",
+ "cocoa 0.24.1",
+ "core-foundation 0.9.4",
+ "core-graphics 0.22.3",
+ "cpal",
+ "crossbeam-queue",
+ "ctrlc",
+ "dasp",
+ "dbus",
+ "dbus-crossroads",
+ "default-net",
+ "dispatch",
+ "docopt",
+ "enigo",
+ "errno",
+ "evdev",
+ "flutter_rust_bridge",
+ "fon",
+ "fontdb",
+ "foreign-types 0.3.2",
+ "fruitbasket",
+ "gtk",
+ "hbb_common",
+ "hex",
+ "hound",
+ "image 0.24.9",
+ "impersonate_system",
+ "include_dir",
+ "jni",
+ "kcp-sys",
+ "keepawake",
+ "lazy_static",
+ "libpulse-binding",
+ "libpulse-simple-binding",
+ "libsamplerate-sys",
+ "libxdo-sys",
+ "mac_address",
+ "magnum-opus",
+ "nix 0.29.0",
+ "num_cpus",
+ "objc",
+ "objc_id",
+ "once_cell",
+ "openssl",
+ "os-version",
+ "parity-tokio-ipc",
+ "percent-encoding",
+ "piet",
+ "piet-coregraphics",
+ "portable-pty",
+ "qrcode-generator",
+ "rdev",
+ "remote_printer",
+ "repng",
+ "reqwest",
+ "ringbuf",
+ "rubato",
+ "rust-pulsectl",
+ "samplerate",
+ "sciter-rs",
+ "scrap",
+ "serde 1.0.228",
+ "serde_derive",
+ "serde_json 1.0.118",
+ "serde_repr",
+ "sha2",
+ "shared_memory",
+ "shutdown_hooks",
+ "softbuffer",
+ "stunclient",
+ "sys-locale",
+ "system_shutdown",
+ "tao",
+ "tauri-winrt-notification",
+ "terminfo",
+ "termios 0.3.3",
+ "tiny-skia",
+ "tokio",
+ "totp-rs",
+ "tray-icon",
+ "ttf-parser",
+ "url",
+ "uuid",
+ "virtual_display",
+ "wallpaper",
+ "wayland-client",
+ "winapi 0.3.9",
+ "windows 0.61.1",
+ "windows-service",
+ "winit",
+ "winreg 0.11.0",
+ "winres",
+ "wol-rs",
+ "x11-clipboard 0.8.1",
+ "x11rb 0.12.0",
+ "xkbcommon-dl",
+ "xxhash-rust",
+ "zstd",
+]
+
+[[package]]
+name = "securedesk-portable-packer"
+version = "1.5.5"
+dependencies = [
+ "brotli",
+ "dirs 5.0.1",
+ "md5",
+ "native-windows-gui",
+ "winapi 0.3.9",
+ "windows 0.61.1",
+ "winres",
 ]
 
 [[package]]
@@ -7958,12 +7958,6 @@ checksum = "6637bab7722d379c8b41ba849228d680cc12d0a45ba1fa2b48f2a30577a06731"
 
 [[package]]
 name = "strsim"
-version = "0.8.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8ea5119cdb4c55b55d432abb513a0429384878c15dde60cc77b1c99de1a95a6a"
-
-[[package]]
-name = "strsim"
 version = "0.10.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "73473c0e59e6d5812c5dfe2a064a6444949f089e20eec9a2e5506596494e4623"
@@ -7973,6 +7967,12 @@ name = "strsim"
 version = "0.11.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7da8b5736845d9f2fcb837ea5d9e2628564b3b043a70948a3f0b778838c5fb4f"
+
+[[package]]
+name = "strsim"
+version = "0.8.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "8ea5119cdb4c55b55d432abb513a0429384878c15dde60cc77b1c99de1a95a6a"
 
 [[package]]
 name = "strum"
