@@ -12,7 +12,6 @@ import 'package:flutter_hbb/consts.dart';
 import 'package:flutter_hbb/desktop/pages/connection_page.dart';
 import 'package:flutter_hbb/desktop/pages/desktop_setting_page.dart';
 import 'package:flutter_hbb/desktop/pages/desktop_tab_page.dart';
-import 'package:flutter_hbb/desktop/widgets/update_progress.dart';
 import 'package:flutter_hbb/models/platform_model.dart';
 import 'package:flutter_hbb/models/server_model.dart';
 import 'package:flutter_hbb/models/state_model.dart';
@@ -876,7 +875,10 @@ class _DesktopHomePageState extends State<DesktopHomePage>
       final newVersion = bind.mainGetNewVersion();
       String btnText = isToUpdate ? 'Update' : 'Download';
       GestureTapCallback onPressed = () async {
-        // Download 模式：拼接 download/{version}/{filename}，通过 download.php 302 跳转下载
+        // SecureDesk: Update 与 Download 统一走 download.php 302 跳转下载。
+        // 官方 1.5.5 的 verified handleUpdate 要求 GitHub release 的
+        // rustdesk-update.json/.sig 与官方签名，自建服务端不提供，故不再调用。
+        // 拼接 download/{version}/{filename}，由服务端按文件名检测平台并跳转。
         String downloadBase = updateUrl.replaceAll('tag', 'download');
         String version =
             downloadBase.substring(downloadBase.lastIndexOf('/') + 1);
@@ -887,11 +889,6 @@ class _DesktopHomePageState extends State<DesktopHomePage>
             : '$downloadBase/$downloadFile';
         await launchUrl(Uri.parse(fullUrl));
       };
-      if (isToUpdate) {
-        onPressed = () {
-          handleUpdate(updateUrl);
-        };
-      }
       return buildInstallCard(
           "Status",
           "${translate("new-version-of-${bind.mainGetAppNameSync()}-tip")} ($newVersion).",

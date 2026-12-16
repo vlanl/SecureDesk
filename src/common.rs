@@ -1157,11 +1157,41 @@ fn clear_software_update_url() {
     *update_url = String::new();
 }
 
+/// SecureDesk: 自建更新服务端返回形如
+/// `https://securedesk.vlanl.com/up/securedesk/version/tag/1.5.0` 的 tag URL。
+/// 官方 1.5.5 的 `release_id_from_update_url` 只接受 GitHub release tag URL，
+/// 这里单独解析品牌 tag URL；严格限定 host、路径前缀和三段数字版本，
+/// 避免把任意 URL 当成更新地址（`SOFTWARE_UPDATE_URL` 会被用于下载与外链）。
+fn brand_display_version_from_update_url(update_url: &str) -> Option<String> {
+    const BRAND_TAG_PREFIX: &str = "https://securedesk.vlanl.com/up/securedesk/version/tag/";
+    let version = update_url.strip_prefix(BRAND_TAG_PREFIX)?;
+    let segments = version.split('.').collect::<Vec<_>>();
+    if segments.len() != 3
+        || segments.iter().any(|segment| {
+            segment.is_empty()
+                || !segment.chars().all(|c| c.is_ascii_digit())
+                || segment.parse::<u16>().is_err()
+        })
+    {
+        return None;
+    }
+    if get_version_number(version) <= 0 {
+        return None;
+    }
+    Some(version.to_owned())
+}
+
 fn process_software_update_check_response(bytes: Bytes) -> ResultType<()> {
     let resp: hbb_common::VersionCheckResponse = serde_json::from_slice(&bytes)?;
     let response_url = resp.url;
-    let release_id = release_id_from_update_url(&response_url)?;
-    let latest_release_version = display_version_from_release_id(&release_id)?;
+    // SecureDesk: 自建服务端走品牌 tag URL 分支，官方客户端仍走 GitHub release 分支。
+    let latest_release_version = match brand_display_version_from_update_url(&response_url) {
+        Some(version) => version,
+        None => {
+            let release_id = release_id_from_update_url(&response_url)?;
+            display_version_from_release_id(&release_id)?
+        }
+    };
 
     if get_version_number(&latest_release_version) > get_version_number(crate::VERSION) {
         #[cfg(feature = "flutter")]
