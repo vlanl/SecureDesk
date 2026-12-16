@@ -1099,7 +1099,21 @@ jobs:
 
       - name: Install build runtime
         run: |
-          brew install llvm create-dmg
+          # 2026-12 macOS runner ships /Library/Frameworks/Python.framework/Versions/3.15,
+          # whose /usr/local/bin/*3.15* symlinks conflict with Homebrew's python@3.15
+          # (an llvm dependency). The formula builds but the link stage fails and
+          # `brew install llvm` exits non-zero. Remove the conflicting symlinks first.
+          for f in /usr/local/bin/idle3.15 /usr/local/bin/pip3.15 \
+                   /usr/local/bin/pydoc3.15 /usr/local/bin/python3.15 \
+                   /usr/local/bin/python3.15-config; do
+            if [ -L "$f" ]; then rm -f "$f"; fi
+          done
+          if ! brew install llvm create-dmg; then
+            # Any remaining conflicts (e.g. /usr/local/Frameworks/Python.framework)
+            # are handled by Homebrew itself, then retry the install.
+            brew link --overwrite python@3.15
+            brew install llvm create-dmg
+          fi
           # pkg-config is handled in a separate step, because it may be already installed by `macos-latest`(14.7.1) runner
           if command -v pkg-config &>/dev/null; then
               echo "pkg-config is already installed"

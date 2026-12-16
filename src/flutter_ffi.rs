@@ -36,6 +36,19 @@ use std::{
 
 pub type SessionID = uuid::Uuid;
 
+// SecureDesk: upstream 1.5.5 removed `platform::windows::release_arch_suffix`
+// when it rewrote the verified-update mechanism, but the custom
+// `download-file-` update path still needs the installer arch suffix.
+// Keep the helper local so platform/windows.rs stays identical to upstream.
+#[cfg(target_os = "windows")]
+fn release_arch_suffix() -> Option<&'static str> {
+    match std::env::consts::ARCH {
+        "x86_64" => Some("x86_64"),
+        "aarch64" => Some("aarch64"),
+        _ => None,
+    }
+}
+
 lazy_static::lazy_static! {
     static ref TEXTURE_RENDER_KEY: Arc<AtomicI32> = Arc::new(AtomicI32::new(0));
 }
@@ -2828,11 +2841,11 @@ pub fn main_get_common(key: String) -> String {
             let app_name = crate::common::get_app_name().to_lowercase();
             #[cfg(target_os = "windows")]
             return match crate::platform::windows::is_msi_installed() {
-                Ok(true) => match crate::platform::windows::release_arch_suffix() {
+                Ok(true) => match release_arch_suffix() {
                     Some(arch) => format!("{app_name}-{_version}-{arch}.msi"),
                     None => "error:unsupported".to_owned(),
                 },
-                Ok(false) => match crate::platform::windows::release_arch_suffix() {
+                Ok(false) => match release_arch_suffix() {
                     Some(arch) => format!("{app_name}-{_version}-{arch}.exe"),
                     None => "error:unsupported".to_owned(),
                 },
