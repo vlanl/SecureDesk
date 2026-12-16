@@ -1098,21 +1098,36 @@ jobs:
           popd
 
       - name: Install build runtime
+        timeout-minutes: 30
         run: |
           # 2026-12 macOS runner ships /Library/Frameworks/Python.framework/Versions/3.15,
           # whose /usr/local/bin/*3.15* symlinks conflict with Homebrew's python@3.15
-          # (an llvm dependency). The formula builds but the link stage fails and
-          # `brew install llvm` exits non-zero. Remove the conflicting symlinks first.
+          # (an llvm dependency). Remove the conflicting symlinks first.
           for f in /usr/local/bin/idle3.15 /usr/local/bin/pip3.15 \
                    /usr/local/bin/pydoc3.15 /usr/local/bin/python3.15 \
                    /usr/local/bin/python3.15-config; do
             if [ -L "$f" ]; then rm -f "$f"; fi
           done
-          if ! brew install llvm create-dmg; then
-            # Any remaining conflicts (e.g. /usr/local/Frameworks/Python.framework)
-            # are handled by Homebrew itself, then retry the install.
-            brew link --overwrite python@3.15
-            brew install llvm create-dmg
+          if [ "${{ matrix.job.arch }}" = "x86_64" ]; then
+            # Homebrew stopped building bottles for macOS Intel x86_64
+            # (announced 2025-08, effective 2026-09), so `brew install llvm`
+            # builds LLVM and all its dependencies from source for hours and
+            # this job never finishes. LLVM 15.0.6 has no x86_64-apple-darwin
+            # prebuilt either, and the brew llvm formula is keg-only (never
+            # referenced by this workflow). Use Xcode's libclang for bindgen
+            # and install only create-dmg (an `all:` bottle, no deps).
+            LIBCLANG_DIR="$(xcode-select -p)/Toolchains/XcodeDefault.xctoolchain/usr/lib"
+            if [ -f "$LIBCLANG_DIR/libclang.dylib" ]; then
+              echo "LIBCLANG_PATH=$LIBCLANG_DIR" >> "$GITHUB_ENV"
+            fi
+            brew install create-dmg
+          else
+            if ! brew install llvm create-dmg; then
+              # Any remaining conflicts (e.g. /usr/local/Frameworks/Python.framework)
+              # are handled by Homebrew itself, then retry the install.
+              brew link --overwrite python@3.15
+              brew install llvm create-dmg
+            fi
           fi
           # pkg-config is handled in a separate step, because it may be already installed by `macos-latest`(14.7.1) runner
           if command -v pkg-config &>/dev/null; then
