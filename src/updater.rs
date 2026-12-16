@@ -202,11 +202,11 @@ fn check_update(manually: bool) -> ResultType<()> {
     }
     do_check_software_update()?;
 
-    // SecureDesk: 自定义客户端的更新由 Flutter 更新卡片 + 自建 download.php 处理。
-    // 官方 1.5.5 的 verified update 依赖 GitHub release 的 rustdesk-update.json/.sig
-    // 与官方 ed25519 签名，自建服务端不提供；继续走只会失败并把重试间隔压到 30 分钟。
-    // `do_check_software_update()` 已经完成版本比较并推送 check_software_update_finish，
-    // GUI 卡片所需状态均已就绪，这里直接返回。
+    // SecureDesk: 自定义客户端的更新由 `brand_updater` 静默通道完成
+    // （`do_check_software_update()` 内确认新版后会启动后台线程：内嵌下载 + 自升级，
+    // 不推 Flutter 事件、不弹 UI）。官方 1.5.5 的 verified update 依赖 GitHub release
+    // 的 rustdesk-update.json/.sig 与官方 ed25519 签名，自建服务端不提供；
+    // 继续走只会失败并把重试间隔压到 30 分钟。这里直接返回，版本比较与静默触发均已完成。
     if crate::is_custom_client() {
         return Ok(());
     }

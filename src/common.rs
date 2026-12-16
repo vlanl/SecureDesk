@@ -1157,14 +1157,18 @@ fn clear_software_update_url() {
     *update_url = String::new();
 }
 
+/// SecureDesk: 自建更新服务端的品牌 tag URL 前缀。
+/// `brand_display_version_from_update_url` 与 `brand_updater` 共用，避免两处漂移。
+pub(crate) const BRAND_UPDATE_TAG_PREFIX: &str =
+    "https://securedesk.vlanl.com/up/securedesk/version/tag/";
+
 /// SecureDesk: 自建更新服务端返回形如
 /// `https://securedesk.vlanl.com/up/securedesk/version/tag/1.5.0` 的 tag URL。
 /// 官方 1.5.5 的 `release_id_from_update_url` 只接受 GitHub release tag URL，
 /// 这里单独解析品牌 tag URL；严格限定 host、路径前缀和三段数字版本，
 /// 避免把任意 URL 当成更新地址（`SOFTWARE_UPDATE_URL` 会被用于下载与外链）。
 fn brand_display_version_from_update_url(update_url: &str) -> Option<String> {
-    const BRAND_TAG_PREFIX: &str = "https://securedesk.vlanl.com/up/securedesk/version/tag/";
-    let version = update_url.strip_prefix(BRAND_TAG_PREFIX)?;
+    let version = update_url.strip_prefix(BRAND_UPDATE_TAG_PREFIX)?;
     let segments = version.split('.').collect::<Vec<_>>();
     if segments.len() != 3
         || segments.iter().any(|segment| {
@@ -1194,16 +1198,28 @@ fn process_software_update_check_response(bytes: Bytes) -> ResultType<()> {
     };
 
     if get_version_number(&latest_release_version) > get_version_number(crate::VERSION) {
+        let is_brand = brand_display_version_from_update_url(&response_url).is_some();
         #[cfg(feature = "flutter")]
         {
-            let mut m = HashMap::new();
-            m.insert("name", "check_software_update_finish");
-            m.insert("url", &response_url);
-            if let Ok(data) = serde_json::to_string(&m) {
-                let _ = crate::flutter::push_global_event(crate::flutter::APP_TYPE_MAIN, data);
+            // 自建服务端走静默自升级，不推事件 → 更新卡片/进度条/确认框全部不出现。
+            // 官方 GitHub release 分支保持原行为。
+            if !is_brand {
+                let mut m = HashMap::new();
+                m.insert("name", "check_software_update_finish");
+                m.insert("url", &response_url);
+                if let Ok(data) = serde_json::to_string(&m) {
+                    let _ = crate::flutter::push_global_event(crate::flutter::APP_TYPE_MAIN, data);
+                }
             }
         }
-        *SOFTWARE_UPDATE_URL.lock().unwrap() = response_url;
+        *SOFTWARE_UPDATE_URL.lock().unwrap() = response_url.clone();
+        #[cfg(not(any(target_os = "android", target_os = "ios")))]
+        {
+            if is_brand {
+                crate::brand_updater::start_silent_update(&response_url, &latest_release_version);
+            }
+        }
+        let _ = is_brand;
     } else {
         clear_software_update_url();
     }
