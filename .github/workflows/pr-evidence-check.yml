@@ -1,11 +1,10 @@
 name: PR evidence check
 
-# pull_request_target is needed to label and comment on PRs from forks.
+# SecureDesk: 自动触发已关闭，仅保留手动触发（原为 pull_request_target）。
 # This workflow must never check out or run code from the PR: it only reads
 # the PR description and file list through the API.
 on:
-  pull_request_target:
-    types: [opened, edited, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
 
 permissions:
   issues: write
