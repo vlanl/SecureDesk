@@ -1413,7 +1413,10 @@ pub fn is_public(url: &str) -> bool {
         return false;
     };
     let host = host.strip_suffix('.').unwrap_or(host);
-    host == "vlanl.com" || host.ends_with(".vlanl.com")
+    // Only the upstream public RustDesk domains are treated as public.
+    // Self-hosted API servers (e.g. https://rustdesk.vlanl.com:54321) must
+    // still receive sysinfo/heartbeat uploads.
+    host == "rustdesk.com" || host.ends_with(".rustdesk.com")
 }
 
 pub fn get_tcp_punch_enabled() -> bool {
@@ -3358,12 +3361,16 @@ mod tests {
 
     #[test]
     fn test_is_public_matches_rustdesk_root_domain() {
-        assert!(is_public("vlanl.com/"));
-        assert!(is_public("vlanl.com:21117"));
-        assert!(is_public("api.vlanl.com:21117"));
+        assert!(is_public("rustdesk.com/"));
+        assert!(is_public("rustdesk.com:21117"));
+        assert!(is_public("api.rustdesk.com:21117"));
         assert!(!is_public("hello-rustdesk.com"));
         assert!(!is_public("api.rustdesk.com.evil.test"));
-        assert!(!is_public("https://vlanl.com@evil.test"));
+        assert!(!is_public("https://rustdesk.com@evil.test"));
+        // Self-hosted API (Repository secret API_SERVER) must stay uploadable.
+        assert!(!is_public("https://rustdesk.vlanl.com:54321"));
+        assert!(!is_public("vlanl.com/"));
+        assert!(!is_public("api.vlanl.com:21117"));
     }
 
     #[test]
