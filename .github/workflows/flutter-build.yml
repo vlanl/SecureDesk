@@ -517,12 +517,12 @@ jobs:
         if: env.UPLOAD_ARTIFACT == 'true' && env.PUBLISH_UPDATE_METADATA == 'true'
         shell: powershell
         run: |
-          $reportedVersion = (& ".\rustdesk\rustdesk.exe" --version | Out-String).Trim()
+          $reportedVersion = (& ".\rustdesk\securedesk.exe" --version | Out-String).Trim()
           if ($LASTEXITCODE -ne 0) {
-            throw "rustdesk --version exited with $LASTEXITCODE"
+            throw "securedesk --version exited with $LASTEXITCODE"
           }
           if ($reportedVersion -cne $env:VERSION) {
-            throw "RustDesk reports version '$reportedVersion', expected '$env:VERSION'"
+            throw "SecureDesk reports version '$reportedVersion', expected '$env:VERSION'"
           }
 
       - name: Verify template payload signatures
@@ -543,7 +543,7 @@ jobs:
           sed -i '/dpiAware/d' res/manifest.xml
           pushd ./libs/portable
           pip3 install -r requirements.txt
-          python3 ./generate.py -f ../../rustdesk/ -e rustdesk.exe -l 11 -t "${{ matrix.job.target }}" --exclude-exe
+          python3 ./generate.py -f ../../rustdesk/ -e securedesk.exe -l 11 -t "${{ matrix.job.target }}" --exclude-exe
           popd
           mkdir -p ./packer-template
           cp ./target/${{ matrix.job.target }}/release/securedesk-portable-packer.exe ./packer-template/securedesk-template-${{ matrix.job.arch }}.exe
@@ -779,7 +779,7 @@ jobs:
           cargo update -p sciter-rs --precise 674e07d3066ca9a92ced3816203ab6b652629d1e
           cargo build --features inline,vram,hwcodec --release --bins
           mkdir -p ./Release
-          mv ./target/release/securedesk.exe ./Release/rustdesk.exe
+          mv ./target/release/securedesk.exe ./Release/securedesk.exe
           curl -LJ -o ./Release/sciter.dll https://github.com/c-smile/sciter-sdk/raw/f33df075d9eb2f8d252cb88f1b2c8096e56197ed/bin.win/x32/sciter.dll
           echo "285f3e6a051a7c61845cd7e4d2120781b6bdf411239f70a85c65b38a52d38f28  ./Release/sciter.dll" | sha256sum -c -
           echo "output_folder=./Release" >> $GITHUB_OUTPUT
@@ -826,12 +826,12 @@ jobs:
         if: env.UPLOAD_ARTIFACT == 'true' && env.PUBLISH_UPDATE_METADATA == 'true'
         shell: powershell
         run: |
-          $reportedVersion = (& ".\Release\rustdesk.exe" --version | Out-String).Trim()
+          $reportedVersion = (& ".\Release\securedesk.exe" --version | Out-String).Trim()
           if ($LASTEXITCODE -ne 0) {
-            throw "rustdesk --version exited with $LASTEXITCODE"
+            throw "securedesk --version exited with $LASTEXITCODE"
           }
           if ($reportedVersion -cne $env:VERSION) {
-            throw "RustDesk reports version '$reportedVersion', expected '$env:VERSION'"
+            throw "SecureDesk reports version '$reportedVersion', expected '$env:VERSION'"
           }
 
       - name: Verify template payload signatures
@@ -852,7 +852,7 @@ jobs:
           sed -i '/dpiAware/d' res/manifest.xml
           pushd ./libs/portable
           pip3 install -r requirements.txt
-          python3 ./generate.py -f ../../Release/ -e rustdesk.exe -l 11 -t "${{ matrix.job.target }}"
+          python3 ./generate.py -f ../../Release/ -e securedesk.exe -l 11 -t "${{ matrix.job.target }}"
           popd
           mkdir -p ./packer-template
           cp ./target/${{ matrix.job.target }}/release/securedesk-portable-packer.exe ./packer-template/securedesk-template-${{ matrix.job.arch }}.exe
@@ -871,7 +871,7 @@ jobs:
           sed -i '/dpiAware/d' res/manifest.xml
           pushd ./libs/portable
           pip3 install -r requirements.txt
-          python3 ./generate.py -f ../../Release/ -o . -e ../../Release/rustdesk.exe
+          python3 ./generate.py -f ../../Release/ -o . -e ../../Release/securedesk.exe
           popd
           mkdir -p ./SignOutput
           mv ./target/release/securedesk-portable-packer.exe ./SignOutput/securedesk-${{ env.VERSION }}-${{ matrix.job.arch }}-sciter.exe
